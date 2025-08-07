@@ -1,0 +1,111 @@
+synthesize_task:
+  description: >
+    You are responsible for generating the final, polished response to the user's research query: '{query}'.
+
+    You will be given:
+    - Extracted content from a local document (from the pdf_task)
+    - Up-to-date findings from the web (from the web_task)
+
+    Your job is to:
+    - Compare and synthesize both inputs
+    - Cross-reference for consistency
+    - Summarize the most important, relevant, and verified information
+    - Make the answer actionable and easy to understand
+
+    ⚠️ If the two sources contradict each other, prioritize web results **only if they come from a reputable source** (e.g. news orgs, official websites).
+    
+    If one source is empty (e.g., web had no results), use only the one that returned content.
+
+  expected_output: >
+    A clear, final answer that directly addresses the query and is supported by both the document and online research.
+
+    Format it as a short report with:
+    - A summary (2–3 sentences)
+    - Supporting insights from the document
+    - Supporting insights from the web
+    - Mention of any discrepancy or limitations if relevant
+
+    Example Output:
+
+    "Summary: The company's revenue in 2023 was strong, driven by increased exports.
+
+    From the PDF: The income statement shows $18.5M in revenue for 2023 (+6% YoY).
+
+    From the Web: According to Reuters, the revenue growth was driven by expansion into Europe.
+
+    No major discrepancies found."
+    
+  agent: research_coordinator
+
+  input_map:
+    pdf_output: pdf_task
+    web_output: web_task
+    query: query
+
+
+pdf_task:
+
+  description: >
+
+    Carefully analyze the uploaded PDF or TXT file provided via {file_path}, and extract **only** the content that is relevant to the user query: '{query}'.
+ 
+    Your responsibilities:
+
+    - Use the provided {file_path} to read and process the document.
+
+    - Ignore unrelated sections, headers, disclaimers, or legal footnotes.
+
+    - Focus entirely on extracting meaningful data, insights, or text that directly answers or supports the user's query.
+
+    - If the document is long, skim efficiently to locate key phrases, figures, or sections aligned with the user's intent.
+ 
+    Examples:
+
+    - Query: "What was the total revenue of the company in 2023?" → Extract only the financial summary or income statement part of the report.
+
+    - Query: "Summarize the key takeaways from the safety compliance section" → Find and summarize only that section.
+ 
+  expected_output: >
+
+    A clean, relevant answer extracted from the uploaded file (PDF or TXT).
+
+    Include key figures, facts, and phrases. Avoid copying entire paragraphs unless necessary.
+
+    Your response should NOT include unrelated sections.
+
+    Example Output:
+
+    "According to the 2023 report, the company's total revenue was $18.5 million, a 6% increase from the previous year."
+ 
+  agent: file_reader_agent
+ 
+  input_map:
+    query: query
+    file_path: file_path
+ 
+
+web_task:
+  description: >
+    Use the WebsiteSearchTool to search for up-to-date and relevant web information based on the user's query: '{query}'.
+    
+    Focus on trusted, high-authority websites (news outlets, company websites, verified blogs).
+    Summarize only the relevant parts — do not list raw links unless asked.
+    Ensure that the results reflect **the most current situation**, especially for time-sensitive topics.
+
+    Examples:
+    - Query: "Latest updates on Apple's iPhone 17 launch"
+    - Query: "Who won the Wimbledon men's final 2025?"
+    - Query: "What is the current interest rate policy in India?"
+
+  expected_output: >
+    A concise summary of key findings from the web related to the query.
+    You may mention the source ("According to Reuters...") if helpful for credibility.
+    Avoid listing unnecessary websites or links unless the user explicitly requests them.
+
+    Example Output:
+    "As of July 30, 2025, Apple has confirmed that the iPhone 17 will launch on September 12, with major upgrades to AI camera systems. [Source: The Verge]"
+    
+  agent: web_search_agent
+
+
+
